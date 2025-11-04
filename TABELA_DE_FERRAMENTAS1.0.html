@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Ferramentas</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f9;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+
+        #add-form {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        #add-form label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        #add-form input[type="text"],
+        #add-form input[type="number"] {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        #add-form .input-group {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        #add-tool-btn {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        #add-tool-btn:hover {
+            background-color: #0056b3;
+        }
+
+        #search-box {
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        #search-box input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        #tool-table-container {
+            overflow-x: auto;
+        }
+
+        #tool-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        #tool-table th, #tool-table td {
+            border: 1px solid #ddd;
+            padding: 12px 15px;
+            text-align: left;
+        }
+
+        #tool-table th {
+            background-color: #e2e2e2;
+            color: #333;
+            font-weight: bold;
+        }
+
+        #tool-table tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        #tool-table tbody tr:hover:not(.reposicao-alerta) {
+            background-color: #f1f1f1;
+        }
+
+        .action-btn {
+            padding: 5px 10px;
+            margin: 0 3px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .btn-plus { background-color: #28a745; color: white; }
+        .btn-minus { background-color: #ffc107; color: #333; }
+        .btn-remove { background-color: #dc3545; color: white; }
+
+        .btn-plus:hover { background-color: #1e7e34; }
+        .btn-minus:hover { background-color: #e0a800; }
+        .btn-remove:hover { background-color: #c82333; }
+
+        .reposicao-alerta {
+            background-color: #f8d7da !important;
+            color: #721c24;
+            font-weight: bold;
+        }
+
+        .reposicao-alerta td {
+            border-color: #f5c6cb;
+        }
+
+        .reposicao-alerta .quantidade {
+            color: #dc3545;
+            font-size: 1.1em;
+        }
+
+        #file-upload-form {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-top: 30px;
+        }
+
+        #export-btn {
+            background-color: #007bff;
+            color: rgb(255, 254, 254);
+            padding: 3px 5px;
+            border: none;
+            border-radius: 0px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        
+        }
+        
+        #export-btn:hover {
+            background-color: #000000;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Controle de Estoque de Ferramentas</h1>
+    
+    <div id="add-form">
+        <div class="input-group">
+            <label for="tool-name">Nome da Ferramenta:</label>
+            <input type="text" id="tool-name" placeholder="CADASTRAR FERRAMENTAS" required>
+        </div>
+        <div class="input-group">
+            <label for="tool-quantity">Quantidade Inicial:</label>
+            <input type="number" id="tool-quantity" value="1" min="1" required>
+        </div>
+        <button id="add-tool-btn">Adicionar Ferramenta</button>
+    </div>
+
+    <div id="search-box">
+        <label for="search">🔍 Buscar:</label>
+        <input type="text" id="search" placeholder="Digite o nome da ferramenta...">
+    </div>
+
+    <h2>Estoque Atual</h2>
+
+    <div id="tool-table-container">
+        <table id="tool-table">
+            <thead>
+                <tr>
+                    <th>Ferramenta</th>
+                    <th style="text-align: center;">Quantidade</th>
+                    <th style="text-align: center;">Ações</th>
+                    <th style="text-align: center;">Remover</th>
+                </tr>
+            </thead>
+            <tbody id="tool-list"></tbody>
+        </table>
+    </div>
+
+    <div id="file-upload-form">
+        <h3>Carregar Lista Ferramentas</h3>
+        <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+            <div class="input-group">
+                <label for="file-input">Selecionar Lista (.txt)</label>
+                <input type="file" id="file-input" accept=".txt">
+            </div>
+            <button id="load-file-btn" style="background-color:#28a745;color:white;">Carregar</button>
+            <button id="clear-all-btn" style="background-color:#dc3545;color:white;">Limpar Tabela</button>
+            <button id="export-btn">Exportar Estoque</button>
+        </div>
+    </div>
+
+    <script>
+        const toolList = document.getElementById('tool-list');
+        const toolNameInput = document.getElementById('tool-name');
+        const toolQuantityInput = document.getElementById('tool-quantity');
+        const addToolButton = document.getElementById('add-tool-btn');
+        const fileInput = document.getElementById('file-input');
+        const loadFileButton = document.getElementById('load-file-btn');
+        const clearAllButton = document.getElementById('clear-all-btn');
+        const exportButton = document.getElementById('export-btn');
+        const searchInput = document.getElementById('search');
+
+        let tools = JSON.parse(localStorage.getItem('toolsData')) || [];
+
+        function saveAndRender() {
+            localStorage.setItem('toolsData', JSON.stringify(tools));
+            renderTable();
+        }
+
+        function addTool() {
+            const name = toolNameInput.value.trim();
+            const quantity = parseInt(toolQuantityInput.value);
+            if (!name || quantity <= 0) {
+                alert("Preencha o nome e uma quantidade válida.");
+                return;
+            }
+            const existingTool = tools.find(t => t.name.toLowerCase() === name.toLowerCase());
+            if (existingTool) {
+                existingTool.quantity += quantity;
+            } else {
+                tools.push({ id: Date.now(), name, quantity });
+            }
+            saveAndRender();
+            toolNameInput.value = '';
+            toolQuantityInput.value = 1;
+        }
+
+        function renderTable(filtered = tools) {
+            toolList.innerHTML = '';
+            filtered.forEach(tool => {
+                const row = toolList.insertRow();
+                if (tool.quantity <= 1) row.classList.add('reposicao-alerta');
+                row.insertCell(0).textContent = tool.name;
+                const qCell = row.insertCell(1);
+                qCell.className = 'quantidade';
+                qCell.style.textAlign = 'center';
+                qCell.textContent = tool.quantity;
+                const aCell = row.insertCell(2);
+                aCell.style.textAlign = 'center';
+                aCell.innerHTML = `
+                    <button class="action-btn btn-minus" onclick="updateQuantity(${tool.id}, -1)">-</button>
+                    <button class="action-btn btn-plus" onclick="updateQuantity(${tool.id}, 1)">+</button>`;
+                const rCell = row.insertCell(3);
+                rCell.style.textAlign = 'center';
+                rCell.innerHTML = `<button class="action-btn btn-remove" onclick="removeTool(${tool.id})">Remover</button>`;
+            });
+        }
+
+        function updateQuantity(id, change) {
+            const tool = tools.find(t => t.id === id);
+            if (!tool) return;
+            tool.quantity = Math.max(0, tool.quantity + change);
+            saveAndRender();
+        }
+
+        function removeTool(id) {
+            if (confirm("Deseja remover esta ferramenta?")) {
+                tools = tools.filter(t => t.id !== id);
+                saveAndRender();
+            }
+        }
+
+        function clearAllTools() {
+            if (confirm("Limpar todas as ferramentas?")) {
+                tools = [];
+                saveAndRender();
+            }
+        }
+
+        function loadFromFile() {
+            const file = fileInput.files[0];
+            if (!file) { alert("Selecione um arquivo TXT."); return; }
+            const reader = new FileReader();
+            reader.onload = e => {
+                const lines = e.target.result.split('\n');
+                lines.forEach(line => {
+                    const [name, qty] = line.split(',');
+                    if (!name) return;
+                    const q = parseInt(qty);
+                    const existing = tools.find(t => t.name.toLowerCase() === name.trim().toLowerCase());
+                    if (existing) existing.quantity = q;
+                    else tools.push({ id: Date.now() + Math.random(), name: name.trim(), quantity: q });
+                });
+                saveAndRender();
+                alert("Arquivo carregado com sucesso!");
+            };
+            reader.readAsText(file);
+        }
+
+        function exportToFile() {
+            const content = tools.map(t => `${t.name},${t.quantity}`).join('\n');
+            const blob = new Blob([content], { type: 'text/plain' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'estoque_ferramentas.txt';
+            a.click();
+        }
+
+        searchInput.addEventListener('input', e => {
+            const term = e.target.value.toLowerCase();
+            const filtered = tools.filter(t => t.name.toLowerCase().includes(term));
+            renderTable(filtered);
+        });
+
+        addToolButton.onclick = addTool;
+        clearAllButton.onclick = clearAllTools;
+        loadFileButton.onclick = loadFromFile;
+        exportButton.onclick = exportToFile;
+
+        window.onload = renderTable;
+    </script>
+</body>
+</html>
